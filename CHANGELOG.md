@@ -7,6 +7,12 @@ folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unveröffentlicht]
 
+## [0.19.1] - 2026-12-13
+
+### Geändert
+- Der erste Start mit leerer Datenbank schreibt keine Warnung zur Migration mehr ins Protokoll. Sie betraf nur
+  den Umbau leerer Tabellen und blieb ohne Folgen.
+
 ## [0.19.0] - 2026-12-13
 
 ### Hinzugefügt
@@ -506,7 +512,8 @@ Diese Fassung enthält keine Änderung am Funktionsumfang.
   `.mdignore`-Hierarchie und UI-seitiger Indexierungs-Pause.
 - Einstellungs-Dialog mit Audit-Trail, Live-Log-Viewer und Health-Anzeige.
 
-[Unveröffentlicht]: https://github.com/ReneSchustek/mdExplorer/compare/v0.19.0...HEAD
+[Unveröffentlicht]: https://github.com/ReneSchustek/mdExplorer/compare/v0.19.1...HEAD
+[0.19.1]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.19.1
 [0.19.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.19.0
 [0.18.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.18.0
 [0.17.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.17.0

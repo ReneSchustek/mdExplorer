@@ -6,6 +6,7 @@ using MdExplorer.Data.Repositories;
 using MdExplorer.Data.Sqlite;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -68,6 +69,12 @@ public static class DataServiceCollectionExtensions
                     _ = sqlite.ExecutionStrategy(
                         deps => new SqliteRetryingExecutionStrategy(deps));
                 })
-            .AddInterceptors(pragmaInterceptor);
+            .AddInterceptors(pragmaInterceptor)
+            // SQLite baut Tabellen für Fremdschlüssel neu auf; EF Core setzt dafür PRAGMA foreign_keys
+            // und warnt, dass das in einer Transaktion wirkungslos ist. Der erste Start mit leerer
+            // Datenbank spielt die ganze Kette ein, dort ruht der Umbau auf leeren Tabellen und ist
+            // folgenlos. Ausgelieferte Migrationen bleiben unverändert; nur diese eine Warnung
+            // entfällt, alle anderen Migrationswarnungen bleiben sichtbar.
+            .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.NonTransactionalMigrationOperationWarning));
     }
 }
