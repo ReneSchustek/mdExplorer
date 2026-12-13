@@ -216,8 +216,8 @@ public sealed class LogViewerViewModelTests
     [InlineData(false)]
     public async Task ExportCommand_WhenTheTargetCannotBeWritten_SaysSoInsteadOfCrashing(bool accessDenied)
     {
-        // Ein schreibgeschütztes Ziel, eine im Editor geöffnete Datei, eine volle Platte: Die
-        // Ausnahme lief früher aus dem Befehl heraus und beendete die Anwendung.
+        // Ein schreibgeschütztes Ziel, eine im Editor geöffnete Datei, eine volle Platte: Liefe
+        // die Ausnahme aus dem Befehl heraus, beendete sie die Anwendung.
         FakeLogStore store = new(capacity: 100);
         store.Add(LogLevel.Information, "Eintrag", "Mod");
         FakeFileSystem files = new()

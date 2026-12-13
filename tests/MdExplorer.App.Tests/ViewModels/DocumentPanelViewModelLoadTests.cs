@@ -124,8 +124,8 @@ public sealed class DocumentPanelViewModelLoadTests
     [Fact]
     public async Task LoadByPathAsync_WhenTheFileCannotBeRead_ClearsTheWholeArea()
     {
-        // Ist die neue Datei gesperrt, zeigte der Bereich bisher still die vorige weiter. Wer
-        // dann bearbeitet, hält die vorige für die angeklickte.
+        // Ist die neue Datei gesperrt und bliebe die vorige still stehen, hielte, wer dann
+        // bearbeitet, die vorige für die angeklickte.
         using DocumentPanelHarness harness = new();
         harness.AddIndexed(FirstId, TestPath, "# Erste", "<h1>Erste</h1>");
         harness.FileSystem.Files[UnindexedPath] = Encoding.UTF8.GetBytes("# Neu");

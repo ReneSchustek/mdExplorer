@@ -10,7 +10,7 @@ namespace MdExplorer.Core;
 /// verwaltung steht. Wer testen will, nimmt <see cref="AppPathLayout"/> mit eigener Wurzel.
 /// <para>
 /// Eine Laufprobe am fertigen Programm gibt den Ordner über <see cref="DataDirectoryVariable"/> vor.
-/// Ohne diese Naht lief jede Probe mit Datenbank, Einstellungen und Verlauf des Nutzers, denn
+/// Ohne diese Naht liefe jede Probe mit Datenbank, Einstellungen und Verlauf des Nutzers, denn
 /// <see cref="Environment.GetFolderPath(Environment.SpecialFolder)"/> liest <c>LOCALAPPDATA</c> nicht.
 /// </para>
 /// </remarks>

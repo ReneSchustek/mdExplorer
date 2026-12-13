@@ -170,8 +170,8 @@ public sealed class UpdateSectionViewModelTests
     [Fact]
     public async Task Dispose_WhileTheCheckRuns_EndsTheCheckQuietly()
     {
-        // Der Dialog lässt sich während der Prüfung schließen. Der Abbruch lief früher aus dem
-        // Befehl heraus und landete als unbehandelte Ausnahme beim Aufrufer.
+        // Der Dialog lässt sich während der Prüfung schließen. Liefe der Abbruch
+        // aus dem Befehl heraus, landete er als unbehandelte Ausnahme beim Aufrufer.
         WaitingUpdateChecker checker = new();
         UpdateSectionViewModel sut = new(checker, new FakeUpdateInstaller(UpdateDownloadResult.Verified(@"C:\tmp\setup.exe")));
 

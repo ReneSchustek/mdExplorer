@@ -86,8 +86,8 @@ public sealed class SearchViewModelTests
     [Fact]
     public void WithTheFolderScopeOn_TheFolderIsPartOfTheQuery()
     {
-        // Gefiltert wurde früher erst nach der Antwort, unter den global besten Treffern. Ein
-        // Ordner, dessen Treffer weiter hinten lagen, meldete dann „keine Treffer“.
+        // Der Ordner gehört in die Anfrage. Filterte man erst nach der Antwort unter den global besten
+        // Treffern, meldete ein Ordner, dessen Treffer weiter hinten liegen, „keine Treffer“.
         using SearchTestHarness harness = new();
         harness.ViewModel.PathPrefixFilter = "projekte" + Path.DirectorySeparatorChar;
         harness.ViewModel.ScopeToSelectedFolder = true;

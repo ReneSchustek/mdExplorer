@@ -99,9 +99,13 @@ internal static partial class TagDocumentEditor
         return BuildHashtagRegex(sanitizedOld).Replace(text, $"#{sanitizedNew}");
     }
 
+    // Der Text stammt aus der Datei des Benutzers. Viele Anfänge ohne Ende ließen die Suche je Anfang
+    // bis zum nächsten „>“ laufen; die Obergrenze hält das ab, und Match wirft dann eine
+    // RegexMatchTimeoutException, wie die Hashtag-Ausdrücke derselben Klasse.
     [GeneratedRegex(
         @"<!-- mdexplorer-tags:(?<body>[^>]*)-->",
-        RegexOptions.CultureInvariant)]
+        RegexOptions.CultureInvariant,
+        matchTimeoutMilliseconds: 1000)]
     private static partial Regex ManagedBlockRegex();
 
     // Die Grenzen kommen aus HashtagPattern, derselben Stelle, aus der auch Extractor und

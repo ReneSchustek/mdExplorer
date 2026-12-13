@@ -79,8 +79,8 @@ public sealed class JsonSettingsServiceEventTests
     [Fact]
     public async Task SaveAsync_WhenTwoSavesOverlap_ReportsTheRealPreviousState()
     {
-        // Beide Vorgänge lasen früher den alten Stand vor der Sperre. Der zweite meldete dann
-        // denselben Vorher-Wert wie der erste, und der Verlauf zeigte einen Sprung, den es nie gab.
+        // Läsen beide Vorgänge den alten Stand vor der Sperre, meldete der zweite denselben
+        // Vorher-Wert wie der erste, und der Verlauf zeigte einen Sprung, den es nie gab.
         InMemoryFileSystem fileSystem = new();
         using JsonSettingsService sut = Create(fileSystem);
         TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);

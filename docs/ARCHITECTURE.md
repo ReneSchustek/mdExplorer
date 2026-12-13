@@ -118,6 +118,8 @@ Abhängigkeiten außer dem .NET-BCL und `Microsoft.Extensions.*`:
 - `Diagnostics/`: `ParseFailureStatus` (Zahl der nicht verarbeitbaren Dateien
   für die Betriebsanzeige)
 - `AppPaths`: zentrale Pfade unterhalb `%LOCALAPPDATA%\MdExplorer\`
+  Für Probeläufe gibt `MDEXPLORER_DATA_DIR` einen eigenen, absoluten Datenordner vor; Sperre und
+  Kanal der Einzelinstanz tragen ihn im Namen (`InstanceIdentity`), die Sprungliste bleibt unberührt.
 
 ### MdExplorer.Data
 

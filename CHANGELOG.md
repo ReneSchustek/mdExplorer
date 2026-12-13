@@ -7,12 +7,16 @@ folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unveröffentlicht]
 
+## [0.19.0] - 2026-12-13
+
 ### Hinzugefügt
 - Für Probeläufe gibt die Umgebungsvariable `MDEXPLORER_DATA_DIR` einen eigenen Datenordner vor (absoluter
   Pfad). Die Probe läuft dann mit leerem Bestand neben der installierten Anwendung und lässt deren Daten
   und die Sprungliste unberührt. Ohne die Variable ändert sich nichts.
 
 ### Geändert
+- Das Logo im Startbild steht ohne sichtbaren Rand auf der weißen Fläche.
+- Die verwendeten Bibliotheken sind auf ihre aktuellen Patch- und Nebenversionen gehoben.
 - Dateien, die auf der Platte fehlen, etwa nach dem Umzug eines Ordners, erscheinen im Protokoll
   nicht mehr einzeln als Warnung, sondern als eine Sammelzeile mit ihrer Zahl, bis der Abgleich sie
   aus dem Index entfernt. Gesperrte oder nicht lesbare Dateien werden weiter als Warnung gemeldet.
@@ -502,7 +506,8 @@ Diese Fassung enthält keine Änderung am Funktionsumfang.
   `.mdignore`-Hierarchie und UI-seitiger Indexierungs-Pause.
 - Einstellungs-Dialog mit Audit-Trail, Live-Log-Viewer und Health-Anzeige.
 
-[Unveröffentlicht]: https://github.com/ReneSchustek/mdExplorer/compare/v0.18.0...HEAD
+[Unveröffentlicht]: https://github.com/ReneSchustek/mdExplorer/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.19.0
 [0.18.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.18.0
 [0.17.0]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.17.0
 [0.16.1]: https://github.com/ReneSchustek/mdExplorer/releases/tag/v0.16.1

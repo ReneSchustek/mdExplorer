@@ -6,8 +6,8 @@ namespace MdExplorer.Search.Tests.Services;
 
 /// <summary>
 /// Der Nachfilter der RegEx-Suche hört auf, wenn eine neue Eingabe die alte überholt oder das
-/// Zeitbudget der Anfrage verbraucht ist. Vorher lief jede verworfene Eingabe zu Ende, und das
-/// Einzel-Timeout summierte sich über tausende Kandidaten zu Minuten.
+/// Zeitbudget der Anfrage verbraucht ist. Liefe jede verworfene Eingabe zu Ende, summierte sich das
+/// Einzel-Timeout über tausende Kandidaten zu Minuten.
 /// </summary>
 public sealed class RegexPostFilterTests
 {

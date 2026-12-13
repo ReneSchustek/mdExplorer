@@ -38,7 +38,7 @@
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.Debug" Version="3.0.1" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <!-- Über der Fassung, die Microsoft.Data.Sqlite nachzieht (2.1er-Reihe); in 2.1.11 stand
          GHSA-2m69-gcr7-jv3q (Schweregrad High). Beim Anheben von Microsoft.Data.Sqlite

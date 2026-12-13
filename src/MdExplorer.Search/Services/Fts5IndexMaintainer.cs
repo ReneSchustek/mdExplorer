@@ -321,9 +321,9 @@ public sealed partial class Fts5IndexMaintainer : BackgroundService
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            // Verschwunden ist kein Lesefehler: Der Abgleich des Indexers entfernt den Eintrag. Eine
-            // Warnung je Datei überschwemmte nach einem Umzug das Protokoll; gezählt wird deshalb nur,
-            // und der Lauf meldet die Summe in einer Zeile. Der Wartevermerk bleibt, damit die Datei
+            // Verschwunden ist kein Lesefehler: Der Abgleich des Indexers entfernt den Eintrag. Nach
+            // einem Umzug fehlen Hunderte Dateien auf einmal, und eine Warnung je Datei ließe echte
+            // Fehler darin untergehen; gezählt wird deshalb nur, der Lauf meldet die Summe in einer Zeile. Der Wartevermerk bleibt, damit die Datei
             // nicht jeden Takt neu gelesen wird.
             _ = _readRetries.Failed(target);
             LogSourceMissing(_logger, target.AbsolutePath);

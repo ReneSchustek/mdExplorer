@@ -198,7 +198,7 @@ public sealed class FolderTreeViewModelEdgeCaseTests
     public async Task Expand_WhenTheDirectoryCannotBeRead_ListsNothingInsteadOfThrowing(bool accessDenied)
     {
         // Ein getrenntes Netzlaufwerk meldet „Gerät nicht bereit“ als IOException, ein
-        // gesperrter Ordner verweigert den Zugriff. Beides kam früher bis in den Setter.
+        // gesperrter Ordner verweigert den Zugriff. Beides darf nicht bis in den Setter laufen.
         FakeFileSystem fs = FileSystemWith(Root);
         using FolderTreeViewModel sut = Create(fs, new FakeSettingsService(BuildSettings(Root)));
         fs.FailOnEnumerate = accessDenied ? new UnauthorizedAccessException("verweigert") : new IOException("Das Gerät ist nicht bereit.");

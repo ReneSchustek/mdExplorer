@@ -176,7 +176,7 @@ internal sealed partial class HelpContentService : IHelpContentService, IDisposa
         }
     }
 
-    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex CollapseWhitespace();
 
     [LoggerMessage(EventId = 1100, Level = LogLevel.Information, Message = "Hilfe-Inhalt geladen ({TocCount} Kapitel, {TextLength} Zeichen Plaintext).")]

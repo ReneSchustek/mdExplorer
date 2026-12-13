@@ -16,7 +16,7 @@ namespace MdExplorer.Data.Tests;
 /// verletzter Schlüssel nur einen Durchgang kostet. EF Core verpackt Fehler beim Speichern aber in
 /// eine <c>DbUpdateException</c> und meldet einen erschöpften Wiederholungsversuch als
 /// <c>RetryLimitExceededException</c>; beide erben nicht von <see cref="DbException"/>. Ohne
-/// Übersetzung lief jeder Schreibfehler an den Fängen vorbei und beendete den Dienst.
+/// Übersetzung liefe jeder Schreibfehler an den Fängen vorbei und beendete den Dienst.
 /// </remarks>
 public sealed class DatabaseFailureTranslationTests : IAsyncDisposable
 {

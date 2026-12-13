@@ -375,6 +375,7 @@ public sealed partial class JsonSettingsService : ISettingsService, IDisposable
             _ = ThreadPool.QueueUserWorkItem(static carrier => carrier.Deliver(), state, preferLocal: false);
             return;
         }
+        // Post reicht genau den hier übergebenen, nie leeren Zustand weiter.
         context.Post(static carrier => ((NotificationState)carrier!).Deliver(), state);
     }
 

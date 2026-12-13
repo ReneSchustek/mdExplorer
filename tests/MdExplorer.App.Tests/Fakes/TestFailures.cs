@@ -2,9 +2,8 @@ namespace MdExplorer.App.Tests.Fakes;
 
 /// <summary>Erzeugt die Fehler, mit denen ein Lesezugriff auf den Index scheitern kann.</summary>
 /// <remarks>
-/// Die Attrappen warfen früher nur <see cref="InvalidOperationException"/>. Ein Fang, der die
-/// Datenbank-Ausnahme übersah, fiel deshalb in keinem Test auf; jeder Fehlerpfad läuft hier mit
-/// beiden Arten. Die Art kommt als Text, weil eine Theorie in einer öffentlichen Testklasse
+/// Würden die Attrappen nur <see cref="InvalidOperationException"/> werfen, fiele ein Fang, der die
+/// Datenbank-Ausnahme übersieht, in keinem Test auf; jeder Fehlerpfad läuft hier mit beiden Arten. Die Art kommt als Text, weil eine Theorie in einer öffentlichen Testklasse
 /// keinen internen Typ als Parameter nehmen kann.
 /// </remarks>
 internal static class TestFailures
