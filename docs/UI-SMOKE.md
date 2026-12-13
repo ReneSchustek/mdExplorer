@@ -24,6 +24,8 @@ stabilisiert haben und der WebView2-Wait-Pattern lösbar ist.
 1. Letzte Änderungen committen oder stashen.
 2. Build: `dotnet build -c Release MdExplorer.slnx`.
 3. App starten: `dotnet run --project src/MdExplorer.App -c Release` _oder_ aus dem Publish-Output.
+   Für eine Probe mit leerem Bestand vorher `MDEXPLORER_DATA_DIR` auf einen absoluten Pfad setzen
+   (siehe README, „Probelauf mit eigenem Datenordner“); echte Daten und Sprungliste bleiben unberührt.
 4. Test-Workspace mit mindestens fünf Markdown-Dateien und drei `[[WikiLinks]]` bereithalten.
 5. Lauf-Bericht nach der Vorlage am Ende dieses Dokuments anlegen.
 

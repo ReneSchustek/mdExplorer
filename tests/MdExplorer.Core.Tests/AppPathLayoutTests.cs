@@ -73,4 +73,43 @@ public sealed class AppPathLayoutTests
         Assert.True(fileSystem.DirectoryExists(sut.SettingsHistoryDirectory));
         Assert.True(fileSystem.DirectoryExists(sut.WebView2DataDirectory));
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Resolve_WithoutCustomDirectory_UsesTheProfileFolder(string? custom)
+    {
+        AppPathLayout actual = AppPaths.Resolve(custom, @"C:\Benutzer\Test\AppData\Local");
+
+        Assert.Equal(Path.Combine(@"C:\Benutzer\Test\AppData\Local", AppPaths.ApplicationFolderName), actual.ApplicationDataDirectory);
+    }
+
+    [Fact]
+    public void Resolve_WithCustomDirectory_PutsEveryPathBelowIt()
+    {
+        const string probe = @"C:\Probe\Daten";
+
+        AppPathLayout actual = AppPaths.Resolve(probe, @"C:\Benutzer\Test\AppData\Local");
+
+        Assert.Equal(probe, actual.ApplicationDataDirectory);
+        string[] all =
+        [
+            actual.DatabasePath, actual.LogsDirectory, actual.SettingsPath, actual.SettingsHistoryDirectory,
+            actual.SettingsAuditLogPath, actual.WebView2DataDirectory,
+        ];
+        Assert.All(all, path => Assert.StartsWith(probe + Path.DirectorySeparatorChar, path, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData(@"Probe\Daten")]
+    [InlineData(@"..\Daten")]
+    [InlineData(@"\Daten")]
+    public void Resolve_WithRelativeDirectory_IsRejected(string relative)
+    {
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+            () => AppPaths.Resolve(relative, @"C:\Benutzer\Test\AppData\Local"));
+
+        Assert.Contains(AppPaths.DataDirectoryVariable, error.Message, StringComparison.Ordinal);
+    }
 }

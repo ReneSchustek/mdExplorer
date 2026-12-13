@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Shell;
 using MdExplorer.App.Localization;
+using MdExplorer.Core;
 using Microsoft.Extensions.Logging;
 
 namespace MdExplorer.App.Services;
@@ -35,8 +36,10 @@ internal sealed partial class WindowsRecentFilesJumpList : IRecentFilesJumpList
     {
         ArgumentNullException.ThrowIfNull(paths);
 
+        // Die Sprungliste gehört zur Anwendung und gilt für alle Instanzen; eine Probe mit eigenem
+        // Datenordner soll sie nicht mit ihrem Verlauf überschreiben.
         string? program = Environment.ProcessPath;
-        if (program is null || Application.Current is not { } application)
+        if (AppPaths.UsesCustomDataDirectory || program is null || Application.Current is not { } application)
         {
             return;
         }

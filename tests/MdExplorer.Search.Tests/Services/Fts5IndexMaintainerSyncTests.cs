@@ -19,6 +19,9 @@ public sealed class Fts5IndexMaintainerSyncTests
     private static readonly Guid IdA = new("11111111-1111-1111-1111-111111111111");
     private static readonly Guid IdB = new("22222222-2222-2222-2222-222222222222");
 
+    // EventId der Sammelzeile „Quelldateien fehlen auf der Platte“ im Fts5IndexMaintainer.
+    private const int MissingSourcesEventId = 308;
+
     [Fact]
     public async Task SynchronizeAsync_OnUnchangedIndex_ReportsNoChangesAndSkipsWriting()
     {
@@ -153,6 +156,26 @@ public sealed class Fts5IndexMaintainerSyncTests
             _ = await harness.Sut.SynchronizeAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
 
             Assert.Equal(string.Empty, Assert.Single(harness.Storage.Entries).Body, StringComparer.Ordinal);
+        }
+    }
+
+    // Eine verschwundene Datei ist kein Lesefehler; der Abgleich des Indexers entfernt sie. Nach
+    // einem Umzug wären es sonst Hunderte Warnungen mit Stapel, in denen echte Fehler untergehen.
+    [Fact]
+    public async Task SynchronizeAsync_WhenFilesAreMissing_WritesNoWarningButOneSummary()
+    {
+        LoopHarness harness = new();
+        await using (harness.ConfigureAwait(true))
+        {
+            harness.Source.Documents.Add(MaintainerDocuments.Document(IdA, "hash-A", @"C:\notizen\weg.md"));
+            harness.Source.Documents.Add(MaintainerDocuments.Document(IdB, "hash-B", @"C:\umgezogen\alt.md"));
+            harness.Files.FailWith(@"C:\notizen\weg.md", new FileNotFoundException("weg"));
+            harness.Files.FailWith(@"C:\umgezogen\alt.md", new DirectoryNotFoundException("Ordner weg"));
+
+            _ = await harness.Sut.SynchronizeAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.DoesNotContain(harness.Logger.Entries, entry => entry.Level >= LogLevel.Warning);
+            _ = Assert.Single(harness.Logger.Entries, entry => entry.Level == LogLevel.Information && entry.EventId == MissingSourcesEventId);
         }
     }
 

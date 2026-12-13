@@ -30,7 +30,7 @@ public interface IBackgroundServiceStatus
     event EventHandler? Changed;
 
     /// <summary>Die angehaltenen Dienste.</summary>
-    IReadOnlyCollection<BackgroundServiceKind> Stopped { get; }
+    IReadOnlyCollection<BackgroundServiceKind> GetStopped();
 
     /// <summary>Meldet, dass ein Dienst nach einem unerwarteten Fehler angehalten hat.</summary>
     /// <param name="service">Der Dienst.</param>

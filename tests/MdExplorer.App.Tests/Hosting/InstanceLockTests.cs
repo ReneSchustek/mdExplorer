@@ -115,6 +115,21 @@ public sealed class InstanceLockTests
     }
 
     [Fact]
+    public void Identity_WithDataDirectory_RunsBesideTheRealApplication()
+    {
+        InstanceIdentity real = InstanceIdentity.ForUser("S-1-5-21-1");
+        InstanceIdentity probe = InstanceIdentity.ForUser("S-1-5-21-1", @"C:\Probe\A");
+        InstanceIdentity other = InstanceIdentity.ForUser("S-1-5-21-1", @"C:\Probe\B");
+
+        Assert.NotEqual(real.LockName, probe.LockName);
+        Assert.NotEqual(real.PipeName, probe.PipeName);
+        Assert.NotEqual(probe.LockName, other.LockName);
+        Assert.DoesNotContain('\\', probe.LockName);
+        // Derselbe Ordner, anders geschrieben, ist dieselbe Probe.
+        Assert.Equal(probe, InstanceIdentity.ForUser("S-1-5-21-1", @"c:\probe\a\"));
+    }
+
+    [Fact]
     public void Identity_ForCurrentUser_IsStable()
     {
         Assert.Equal(InstanceIdentity.ForCurrentUser(), InstanceIdentity.ForCurrentUser());

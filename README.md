@@ -43,6 +43,15 @@ Tags umbenennen, zusammenführen oder löschen:
 
 ![Tag-Verwaltung](docs/screenshots/tag-verwaltung.png)
 
+## Funktionen
+
+- **Volltextsuche** über den gesamten Bestand, mit Trefferstellen, Wortstamm-Suche und Einschränkung auf einen Ordner
+- **Schlagwörter** aus `#tags` im Text und aus dem Frontmatter, projektweit umbenennen, zusammenführen und löschen
+- **Verweise** zwischen Notizen (`[[WikiLinks]]`) als Graph und je Dokument als Zusammenhänge
+- **Vorschau und Editor** in einem Fenster; Dateien sind erst gegen Schreiben gesperrt und werden gezielt entsperrt
+- **Tag-Cloud**, Zeitraum-Filter und eine Liste der zuletzt geöffneten Dateien
+- **Läuft vollständig lokal**: Index in SQLite, keine Cloud, kein Konto, ohne Internetverbindung nutzbar
+
 ## Voraussetzungen
 
 **Zum Benutzen:** Windows und die
@@ -60,7 +69,7 @@ Windows-Installer samt SHA-256-Prüfsumme und Signatur und ein Archiv zum Entpac
 Archiv läuft aus jedem beliebigen Ordner, ohne Installation.
 
 Der Installer trägt **kein Windows-Codesignatur-Zertifikat**. Windows zeigt beim ersten
-Start deshalb eine Warnung, die sich über „Weitere Informationen" übergehen lässt.
+Start deshalb eine Warnung, die sich über „Weitere Informationen“ übergehen lässt.
 
 Die Update-Funktion in den Einstellungen lädt nur von der Releases-Seite dieses
 Repositorys und installiert nur ein Setup, dessen Signatur zum in MdExplorer eingebauten
@@ -141,6 +150,20 @@ WebView2-Runtime; die Anwendung sagt das an der Stelle der Vorschau.
 dotnet build MdExplorer.slnx -c Release
 dotnet test  MdExplorer.slnx
 dotnet run   --project src/MdExplorer.App
+```
+
+### Probelauf mit eigenem Datenordner
+
+Eine Probe am fertigen Programm läuft sonst mit der echten Datenbank, den Einstellungen und dem Verlauf des
+Benutzers. Die Umgebungsvariable `MDEXPLORER_DATA_DIR` gibt stattdessen einen eigenen Ordner vor, der ein
+absoluter Pfad sein muss; ein relativer Pfad bricht den Start mit einer Fehlermeldung ab. Datenbank,
+Einstellungen, Layout, Protokoll, Browserdaten und Update-Journal liegen dann darunter. Einzelinstanz-Sperre
+und Kanal tragen den Ordner im Namen, die Probe läuft also neben der installierten Anwendung. Die
+Sprungliste der Taskleiste bleibt unberührt. Ohne die Variable ändert sich nichts.
+
+```powershell
+$env:MDEXPLORER_DATA_DIR = "$env:TEMP\mdexplorer-probe"
+dotnet run --project src/MdExplorer.App
 ```
 
 ### Statische Analyse
@@ -262,14 +285,14 @@ Speichern erfolgt atomar (`.tmp` + `File.Move`), ebenso für `ui-layout.json`.
 Detailliertes Schema und Beispiele: [`docs/SETTINGS.md`](docs/SETTINGS.md).
 
 Die Wahl unter **Darstellung** gilt für die gesamte Anwendung, auch für
-die Dokument-Vorschau: Wer „Dunkel" wählt, während Windows hell steht,
+die Dokument-Vorschau: Wer „Dunkel“ wählt, während Windows hell steht,
 bekommt eine durchgehend dunkle Oberfläche. Theme, Schriftgröße der Vorschau
 und die Freigabe für Bilder aus dem Netz wirken sofort, ohne Neustart. Einen
 neuen Durchlauf des Indexers lösen nur Änderungen unter **Indexierung** aus.
 
 ### Folder-Tree und Indexierung pausieren
 
-Im Tab „Ordner" zeigt das Folder-Tree die konfigurierten Index-Wurzeln.
+Im Tab „Ordner“ zeigt das Folder-Tree die konfigurierten Index-Wurzeln.
 Rechtsklick auf einen Ordner öffnet ein Kontextmenü:
 
 - **Indexierung pausieren:** fügt den Ordner zu `Indexing.UiExcludedFolders`
@@ -291,8 +314,8 @@ Zwei Spalten mit optionaler Tag-Cloud rechts:
 1. **Oben:** Kopfleiste mit Symbolknöpfen für den Verlauf („Zuletzt geöffnet“), Tag-Cloud,
    Tag-Verwaltung, Graph, Protokoll, Einstellungen, Handbuch und Info; der Tooltip nennt jeweils
    das Tastenkürzel
-2. **Links:** drei Register als Segmentleiste: „Ordner" (Baum), „Alle Dateien" (flache
-   Liste) und „Suche" (Suchfeld mit Trefferliste)
+2. **Links:** drei Register als Segmentleiste: „Ordner“ (Baum), „Alle Dateien“ (flache
+   Liste) und „Suche“ (Suchfeld mit Trefferliste)
 3. **Mitte:** Dokument-Panel (Lese-/Bearbeiten-Modus)
 4. **Optional rechts:** Tag-Cloud, ein- und ausblendbar über den Knopf in der Kopfleiste,
    das ✕ in ihrem Kopf oder `Strg+T`
@@ -332,35 +355,35 @@ leeren“ leert auch sie. Gespeichert wird der Verlauf in `ui-layout.json`, nich
 
 ### Suche
 
-Das Register „Suche" in der linken Spalte sucht schon beim Tippen: Nach einem
+Das Register „Suche“ in der linken Spalte sucht schon beim Tippen: Nach einem
 konfigurierbaren Debounce startet die FTS5-Volltextsuche von selbst,
 einen eigenen Such-Button braucht es nicht. Mehrere Wörter werden mit
-„UND" verknüpft, `"…"` sucht Phrasen, `wort*` als Präfix; die Filter
+„UND“ verknüpft, `"…"` sucht Phrasen, `wort*` als Präfix; die Filter
 `tag:`, `-tag:` und `path:` schränken auf Metadaten bzw. Pfad-Fragmente
 ein. Über die Dropdowns lassen sich Modus (Volltext / Regulärer Ausdruck)
 und Ähnlichkeit (Genau / Wortstamm / Ähnlicher Wortstamm / Ähnlicher
 Wortstamm und Synonyme) umschalten.
 
-Das Kontrollkästchen **„Nur aktueller Ordner"** steuert den Such-Scope.
+Das Kontrollkästchen **„Nur aktueller Ordner“** steuert den Such-Scope.
 Ohne Haken (Default) wird global über alle Index-Wurzeln gesucht, mit
 Haken werden die Treffer auf den im Ordnerbaum gewählten Pfad und
 dessen Unterordner beschränkt. Die Wurzel selbst zu wählen hebt die
 Einschränkung wieder auf. Umschalten löst die Suche sofort neu aus, ebenso
 ein anderer Ordner im Baum bei gesetztem Haken. Die Beschränkung wirkt in
 der Abfrage, nicht erst auf den besten Treffern; wie viele Treffer geholt
-werden, bestimmt die Einstellung „Treffer pro Seite".
+werden, bestimmt die Einstellung „Treffer pro Seite“.
 
 Bleibt die Trefferliste leer, benennt sie den Grund: „Noch nichts
-gesucht" vor der ersten Eingabe, „Nichts gefunden" bei einer Anfrage
-ohne Treffer und „Die Suche ist gescheitert", wenn die Abfrage selbst
+gesucht" vor der ersten Eingabe, „Nichts gefunden“ bei einer Anfrage
+ohne Treffer und „Die Suche ist gescheitert“, wenn die Abfrage selbst
 fehlgeschlagen ist. Auf den ersten Blick sehen die drei Lagen gleich
 aus, verlangen aber verschiedene Antworten.
 
 ### Alle Dateien: Suchfeld, Filter und Sprungleiste
 
-Der Tab „Alle Dateien" filtert beim Tippen über Titel, Pfad und
-Tags; `Escape` leert das Feld. Über die Umschalter „Alle",
-„Heute", „7 Tage" und „30 Tage" lässt sich nach der letzten Änderung
+Der Tab „Alle Dateien“ filtert beim Tippen über Titel, Pfad und
+Tags; `Escape` leert das Feld. Über die Umschalter „Alle“,
+„Heute“, „7 Tage“ und „30 Tage“ lässt sich nach der letzten Änderung
 einschränken. Ein Klick auf den Pfad eines Eintrags schränkt auf
 dessen Ordner ein, ein Klick auf einen Tag auf diesen; mehrere
 Einschränkungen wirken zusammen. Jede aktive Einschränkung steht als
@@ -390,7 +413,7 @@ auf den Pfad. Deshalb wird dort nicht gefragt.
 ### Markdown-Editor
 
 Im rechten Panel lässt sich jede `.md`-Datei direkt bearbeiten. Umgeschaltet
-wird über den Toolbar-Button „Bearbeiten" oder mit
+wird über den Toolbar-Button „Bearbeiten“ oder mit
 `Strg+E`. Im Edit-Modus zeigt eine Monospace-TextBox den Rohtext; die
 Tag-Leiste oben aktualisiert sich live nach 300 ms Debounce. Tags lassen
 sich von Hand hinzufügen, entfernen oder umbenennen; neue Tags werden
@@ -405,8 +428,8 @@ der gespeicherte Text nicht darstellen, bleibt der Rohtext stehen.
 
 **Schreibschutz (Default):** Jede frisch geladene Datei ist gegen
 versehentliches Editieren gesperrt. Tippen, Tag-Hinzufügen, Tag-
-Entfernen und `Strg+S` bleiben wirkungslos. Der Button „🔒 Entsperren"
-in der Editor-Toolbar gibt die Datei zum Bearbeiten frei; „🔓 Sperren"
+Entfernen und `Strg+S` bleiben wirkungslos. Der Button „🔒 Entsperren“
+in der Editor-Toolbar gibt die Datei zum Bearbeiten frei; „🔓 Sperren“
 schließt sie wieder ab.
 
 **Direct-Load:** Klickt der Nutzer auf eine `.md`-Datei, die der
@@ -445,7 +468,7 @@ der `FileSystemWatcher` triggert anschließend automatisch den Re-Index.
 
 Auf großen Wurzeln (mehrere Tausend `.md`-Dateien) committed der Indexer den
 Initial-Scan in Batches: nach jeweils `Indexer.InitialScanBatchSize` Dateien
-(Default 100) erfolgt ein Zwischen-`SaveChanges`. Der „Alle Dateien"-Tab und
+(Default 100) erfolgt ein Zwischen-`SaveChanges`. Der „Alle Dateien“-Tab und
 der Folder-Tree aktualisieren sich nach jedem Batch automatisch. So füllt sich der Tab
 schon während des Scans, statt bis zu dessen Ende leer zu bleiben.
 
@@ -460,7 +483,7 @@ oder Critical-Einträge. Daneben steht der Zustand als Wort („Läuft“, „Wa
 Live-Log-Viewer.
 
 Gibt es Dateien, die nicht verarbeitet werden können, nennt der ToolTip zusätzlich
-deren Anzahl („3 Dateien nicht verarbeitbar.") und die LED steht mindestens auf
+deren Anzahl („3 Dateien nicht verarbeitbar.“) und die LED steht mindestens auf
 Gelb, auch dann, wenn im Log-Fenster längst nichts mehr dazu steht.
 
 ### Dateien, die nicht verarbeitet werden können
@@ -479,7 +502,7 @@ Der Protokoll-Knopf in der Kopfleiste öffnet ein eigenes Fenster mit den letzte
 dem In-Memory-Ringpuffer (Kapazität 2000). Die Toolbar bietet einen
 Minimum-Level-Filter (Alle bis Kritisch), einen Zeitraumfilter (letzte
 15 Minuten, letzte Stunde, letzte 24 Stunden) und eine Substring-Suche über
-Nachricht und Quelle. Der „Exportieren…"-Button schreibt die aktuell sichtbaren
+Nachricht und Quelle. Der „Exportieren…“-Button schreibt die aktuell sichtbaren
 Einträge als UTF-8-Datei; lässt sich das Ziel nicht schreiben, nennt die
 Statuszeile des Fensters den Grund. Der Sink läuft parallel zu File- und Debug-Sink, die
 Rotation der `logs\`-Dateien bleibt davon unberührt.
@@ -521,6 +544,16 @@ dabei nichts heruntergeladen oder installiert. Die Prüfung lässt sich
 in den Einstellungen unter „Verhalten“ mit „Beim Start nach Updates
 suchen" abschalten; ohne Netzverbindung verhält sich die Anwendung
 unverändert.
+
+## Bekannte Grenzen
+
+- Nur Windows: Die Oberfläche ist WPF, die Vorschau läuft über WebView2.
+- Die Fassung trägt noch eine Null vor dem Punkt: Einstellungen, Datenbankformat und Bedienung sind
+  nicht eingefroren und können sich in einer späteren Fassung ändern.
+- Der Installer ist nicht mit einem Windows-Codesignatur-Zertifikat signiert; Windows warnt deshalb
+  beim ersten Start (siehe Installation).
+- Der Index ist ein lokaler Zwischenspeicher. Notizen verändert MdExplorer nur, wenn sie im Editor
+  gespeichert werden.
 
 ## Lizenz
 

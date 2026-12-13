@@ -194,7 +194,7 @@ internal sealed class OperationHealthProvider : IOperationHealthProvider, IDispo
             (OperationHealth logStatus, string logDetail) = DetermineStatus(CountRecent(_store.Recent(RelevantWindow)));
             (OperationHealth withFiles, string filesDetail) = IncludeUnparsableFiles(
                 logStatus, logDetail, _parseFailureStatus.UnparsableFileCount);
-            (OperationHealth status, string detail) = IncludeStoppedServices(withFiles, filesDetail, _serviceStatus.Stopped);
+            (OperationHealth status, string detail) = IncludeStoppedServices(withFiles, filesDetail, _serviceStatus.GetStopped());
             changed = _current != status || !string.Equals(_detail, detail, StringComparison.Ordinal);
             _current = status;
             _detail = detail;

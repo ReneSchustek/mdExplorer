@@ -36,7 +36,7 @@ public sealed class Fts5IndexMaintainerLoopTests
             await execution.WaitAsync(Patience, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
             Assert.False(execution.IsFaulted);
-            Assert.Equal([BackgroundServiceKind.SearchIndex], harness.ServiceStatus.Stopped);
+            Assert.Equal([BackgroundServiceKind.SearchIndex], harness.ServiceStatus.GetStopped());
         }
     }
 

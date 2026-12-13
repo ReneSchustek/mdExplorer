@@ -118,8 +118,12 @@ public sealed partial class Fts5IndexMaintainer : BackgroundService
             }
             _settledVersion = null;
 
-            IReadOnlyList<SearchIndexEntry> upserts = await BuildUpsertsAsync(diff.Targets, source.TagsByFileId, cancellationToken).ConfigureAwait(false);
+            (IReadOnlyList<SearchIndexEntry> upserts, int missingSources) = await BuildUpsertsAsync(diff.Targets, source.TagsByFileId, cancellationToken).ConfigureAwait(false);
             await storage.ApplyChangesAsync(diff.Orphans, upserts, cancellationToken).ConfigureAwait(false);
+            if (missingSources > 0)
+            {
+                LogSourcesMissing(_logger, missingSources);
+            }
 
             int changed = diff.Orphans.Count + upserts.Count;
             TimeSpan elapsed = _timeProvider.GetElapsedTime(startedAt);
@@ -254,17 +258,28 @@ public sealed partial class Fts5IndexMaintainer : BackgroundService
     [LoggerMessage(EventId = 307, Level = LogLevel.Warning, Message = "FTS5-Synchronisation übersprungen — unerwarteter Zustand beim Aufbau der Einträge, nächster Takt versucht es erneut.")]
     private static partial void LogSynchronizationInconsistent(ILogger logger, Exception exception);
 
-    private async Task<IReadOnlyList<SearchIndexEntry>> BuildUpsertsAsync(
+    [LoggerMessage(EventId = 308, Level = LogLevel.Information, Message = "{Count} Quelldatei(en) fehlen auf der Platte; der Abgleich des Indexers entfernt sie.")]
+    private static partial void LogSourcesMissing(ILogger logger, int count);
+
+    [LoggerMessage(EventId = 309, Level = LogLevel.Debug, Message = "Quelldatei fehlt auf der Platte: {Path}")]
+    private static partial void LogSourceMissing(ILogger logger, string path);
+
+    private async Task<(IReadOnlyList<SearchIndexEntry> Upserts, int MissingSources)> BuildUpsertsAsync(
         IReadOnlyList<SearchSourceDocument> targets,
         IReadOnlyDictionary<Guid, IReadOnlyList<string>> tagsByFileId,
         CancellationToken cancellationToken)
     {
         List<SearchIndexEntry> upserts = new(targets.Count);
+        int missingSources = 0;
         foreach (SearchSourceDocument target in targets)
         {
             // Lässt sich die Datei nicht lesen, kommt sie trotzdem in den Index: Titel, Tags und
             // Pfad bleiben durchsuchbar, nur der Text fehlt bis zum nächsten Versuch.
-            string? body = await ReadBodyAsync(target, cancellationToken).ConfigureAwait(false);
+            (string? body, bool missing) = await ReadBodyAsync(target, cancellationToken).ConfigureAwait(false);
+            if (missing)
+            {
+                missingSources++;
+            }
             string tags = SearchIndexText.JoinTags(tagsByFileId, target.MarkdownFileId);
             string frontmatter = SearchIndexText.FlattenFrontmatter(target.FrontmatterJson);
             upserts.Add(new SearchIndexEntry(
@@ -276,7 +291,7 @@ public sealed partial class Fts5IndexMaintainer : BackgroundService
                 target.RelativePath,
                 body is null ? UnreadBodyHash : SyncKeyOf(target)));
         }
-        return upserts;
+        return (upserts, missingSources);
     }
 
     // Der Zeitgeber entsteht vor dem ersten Lauf: Der Takt hängt dann nicht davon ab, wie lange der
@@ -292,19 +307,32 @@ public sealed partial class Fts5IndexMaintainer : BackgroundService
     }
 
     /// <summary>Liest den Text einer Quelldatei ohne Frontmatter.</summary>
-    /// <returns>Der Text, oder <see langword="null"/>, wenn sich die Datei nicht lesen ließ.</returns>
-    private async Task<string?> ReadBodyAsync(SearchSourceDocument target, CancellationToken cancellationToken)
+    /// <returns>
+    /// Der Text, oder <see langword="null"/>, wenn sich die Datei nicht lesen ließ; dazu, ob sie auf
+    /// der Platte fehlt.
+    /// </returns>
+    private async Task<(string? Body, bool Missing)> ReadBodyAsync(SearchSourceDocument target, CancellationToken cancellationToken)
     {
         try
         {
             byte[] bytes = await _fileSystem.ReadAllBytesAsync(target.AbsolutePath, cancellationToken).ConfigureAwait(false);
             _readRetries.Succeeded(target.MarkdownFileId);
-            return SearchIndexText.StripFrontmatter(Utf8Decoder.DecodeNoBom(bytes));
+            return (SearchIndexText.StripFrontmatter(Utf8Decoder.DecodeNoBom(bytes)), false);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Verschwunden ist kein Lesefehler: Der Abgleich des Indexers entfernt den Eintrag. Eine
+            // Warnung je Datei überschwemmte nach einem Umzug das Protokoll; gezählt wird deshalb nur,
+            // und der Lauf meldet die Summe in einer Zeile. Der Wartevermerk bleibt, damit die Datei
+            // nicht jeden Takt neu gelesen wird.
+            _ = _readRetries.Failed(target);
+            LogSourceMissing(_logger, target.AbsolutePath);
+            return (null, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             RecordReadFailure(target, ex);
-            return null;
+            return (null, false);
         }
     }
 

@@ -297,7 +297,12 @@ internal sealed class ControllableFileSystem : IFileSystem
 /// <summary>Zählt Warnungen mit angehängter Ausnahme, also Einträge mit vollem Stapel.</summary>
 internal sealed class CountingLogger : ILogger<Fts5IndexMaintainer>
 {
+    private readonly List<(LogLevel Level, int EventId)> _entries = [];
+
     public int WarningsWithException { get; private set; }
+
+    /// <summary>Jede Zeile mit Ebene und EventId, in der Reihenfolge des Schreibens.</summary>
+    public IReadOnlyList<(LogLevel Level, int EventId)> Entries => _entries;
 
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull => null;
@@ -306,6 +311,7 @@ internal sealed class CountingLogger : ILogger<Fts5IndexMaintainer>
 
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
     {
+        _entries.Add((logLevel, eventId.Id));
         if (logLevel == LogLevel.Warning && exception is not null)
         {
             WarningsWithException++;

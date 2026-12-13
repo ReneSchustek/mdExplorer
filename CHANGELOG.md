@@ -7,6 +7,16 @@ folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Für Probeläufe gibt die Umgebungsvariable `MDEXPLORER_DATA_DIR` einen eigenen Datenordner vor (absoluter
+  Pfad). Die Probe läuft dann mit leerem Bestand neben der installierten Anwendung und lässt deren Daten
+  und die Sprungliste unberührt. Ohne die Variable ändert sich nichts.
+
+### Geändert
+- Dateien, die auf der Platte fehlen, etwa nach dem Umzug eines Ordners, erscheinen im Protokoll
+  nicht mehr einzeln als Warnung, sondern als eine Sammelzeile mit ihrer Zahl, bis der Abgleich sie
+  aus dem Index entfernt. Gesperrte oder nicht lesbare Dateien werden weiter als Warnung gemeldet.
+
 ## [0.18.0] - 2026-11-24
 
 ### Behoben

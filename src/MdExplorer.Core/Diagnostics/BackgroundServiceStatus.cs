@@ -16,14 +16,11 @@ public sealed class BackgroundServiceStatus : IBackgroundServiceStatus
     public event EventHandler? Changed;
 
     /// <inheritdoc />
-    public IReadOnlyCollection<BackgroundServiceKind> Stopped
+    public IReadOnlyCollection<BackgroundServiceKind> GetStopped()
     {
-        get
+        lock (_gate)
         {
-            lock (_gate)
-            {
-                return [.. _stopped.Order()];
-            }
+            return [.. _stopped.Order()];
         }
     }
 
